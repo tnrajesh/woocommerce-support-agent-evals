@@ -47,6 +47,7 @@ pyyaml==6.0.1
 jinja2==3.1.2
 tqdm==4.66.1
 rich==13.7.0
+scipy>=1.11.0
 
 # Code quality (dev)
 black==23.12.1

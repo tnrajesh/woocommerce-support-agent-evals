@@ -238,11 +238,48 @@ pytest tests/ -n 4
 
 ---
 
+## 🔍 Drift Detection (NEW!)
+
+Test production drift detection locally:
+
+```bash
+# Install scipy (required for statistical tests)
+pip install scipy
+
+# Run drift detection tests
+pytest tests/test_drift_detection.py -v
+
+# Try interactive demo
+python examples/drift_detection_demo.py
+
+# Generate baseline from evaluation results
+python scripts/generate_baseline.py \
+  --input results/eval_latest.json \
+  --output baselines/baseline_2024_01.json
+
+# Check for drift
+python scripts/check_drift.py \
+  --baseline baselines/baseline_latest.json \
+  --current results/eval_latest.json
+```
+
+**Features:**
+- Metric drift (accuracy, latency, FCR)
+- Data drift (query distribution changes)
+- Statistical significance testing
+- Hierarchical analysis (overall + per-failure-mode)
+- CI/CD integration
+
+See [Production Drift Handling Guide](../guides/PRODUCTION_DRIFT_HANDLING.md) for complete workflows.
+
+---
+
 ## 🆘 Get Help
 
 - **Issues**: Open a GitHub issue
 - **Questions**: Check [README.md](README.md) FAQ section
 - **Contributions**: See [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Drift Detection**: See [Production Drift Handling](../guides/PRODUCTION_DRIFT_HANDLING.md)
 
 ---
 
@@ -250,5 +287,10 @@ pytest tests/ -n 4
 
 Start with:
 ```bash
+# Full test suite (including drift tests)
 make test
+pytest tests/test_drift_detection.py -v
+
+# Drift detection demo
+python examples/drift_detection_demo.py
 ```

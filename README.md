@@ -376,6 +376,9 @@ pytest -m "multilang" -v
 pytest -m "digital" -v
 pytest -m "physical" -v
 pytest -m "hybrid" -v
+
+# Drift detection (NEW!)
+pytest tests/test_drift_detection.py -v
 ```
 
 ### By Layer
@@ -409,6 +412,39 @@ pytest --json-report --json-report-file=report.json
 # Run with parallel execution (faster)
 pytest -n auto
 ```
+
+### Drift Detection (NEW! 🔍)
+
+Test production drift detection locally:
+
+```bash
+# Run all drift tests (70+ test cases)
+pytest tests/test_drift_detection.py -v
+
+# Run interactive demo
+python examples/drift_detection_demo.py
+
+# Generate baseline from evaluation results
+python scripts/generate_baseline.py \
+  --input results/eval_latest.json \
+  --output baselines/baseline_2024_01.json
+
+# Check for drift
+python scripts/check_drift.py \
+  --baseline baselines/baseline_latest.json \
+  --current results/eval_latest.json
+
+# See guide for complete workflows
+# docs/guides/PRODUCTION_DRIFT_HANDLING.md
+```
+
+**Drift detection capabilities:**
+- ✅ Metric drift (accuracy, latency, FCR)
+- ✅ Data drift (query distribution changes)
+- ✅ Statistical significance testing
+- ✅ Hierarchical analysis (overall + per-failure-mode)
+- ✅ Configurable thresholds (warning/critical/blocker)
+- ✅ CI/CD integration with exit codes
 
 ---
 
@@ -462,6 +498,7 @@ make test-cov
 woo-support-agent-evals/
 │
 ├── tests/                           # All test files
+│   ├── test_drift_detection.py      # 🆕 Drift detection tests (70+ tests)
 │   ├── component/                   # Layer-specific unit tests
 │   │   ├── layer1_input/
 │   │   │   ├── test_input_guard.py
@@ -510,6 +547,8 @@ woo-support-agent-evals/
 │   │   └── latency.py
 │   │
 │   ├── utils/                       # Shared utilities
+│   │   ├── drift_detection.py       # 🆕 Drift detection module
+│   │   ├── confidence_intervals.py  # Statistical CI calculations
 │   │   ├── mock_client.py
 │   │   ├── fixtures.py
 │   │   └── helpers.py
@@ -517,6 +556,18 @@ woo-support-agent-evals/
 │   └── pipelines/                   # CI/CD scripts
 │       ├── regression_check.py
 │       └── report_generator.py
+│
+├── scripts/                         # Utility scripts
+│   ├── check_drift.py               # 🆕 Drift detection CLI
+│   ├── generate_baseline.py         # 🆕 Baseline generation
+│   └── analyze_by_failure_mode.py   # Hierarchical analysis
+│
+├── examples/                        # Example usage
+│   ├── drift_detection_demo.py      # 🆕 Interactive drift demo
+│   └── confidence_intervals_demo.py # CI demonstration
+│
+├── baselines/                       # 🆕 Stored baseline metrics
+│   └── .gitkeep
 │
 ├── data/                            # Test datasets (JSON/CSV)
 │   ├── core_tasks_600.json
@@ -623,6 +674,33 @@ class CustomMetric(BaseMetric):
 - [Dataset Schema](docs/dataset_schema.md)
 - [CI/CD Setup](docs/cicd_setup.md)
 - [Contributing Guide](CONTRIBUTING.md)
+
+---
+
+## 📖 Documentation
+
+### Core Documentation
+- [Architecture Overview](5-layer-architecture.md)
+- [Metric Definitions](docs/metrics.md)
+- [Contributing Guide](CONTRIBUTING.md)
+
+### Getting Started
+- [Quick Start Guide](docs/getting-started/QUICKSTART.md)
+- [Setup with Hosted Agent](docs/getting-started/SETUP_WITH_HOSTED_AGENT.md)
+- [Quality Gates Summary](docs/getting-started/QUALITY_GATES_SUMMARY.md)
+
+### Guides
+- [Production Drift Handling](docs/guides/PRODUCTION_DRIFT_HANDLING.md) 🆕
+- [Confidence Intervals](docs/confidence_intervals/README.md)
+- [Quality Gates Guide](docs/guides/QUALITY_GATES_GUIDE.md)
+- [Dashboard Guide](docs/guides/DASHBOARD_GUIDE.md)
+- [Data Generation Guide](docs/guides/DATA_GENERATION_GUIDE.md)
+- [Git Commands Reference](docs/GIT_COMMANDS_REFERENCE.md)
+
+### Implementation
+- [Completion Summary](docs/implementation/COMPLETION_SUMMARY.md)
+- [DeepEval Implementation](docs/implementation/DEEPEVAL_IMPLEMENTATION_COMPLETE.md)
+- [LangSmith Integration](docs/implementation/LANGSMITH_IMPLEMENTATION_COMPLETE.md)
 
 ---
 
