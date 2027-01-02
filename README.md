@@ -22,6 +22,7 @@
 - [Evaluation Metrics](#evaluation-metrics)
 - [Running Tests](#running-tests)
 - [CI/CD Integration](#cicd-integration)
+- [Git Commands Reference](#git-commands-reference)
 - [Contributing](#contributing)
 
 ---
@@ -540,6 +541,33 @@ woo-support-agent-evals/
 ├── Makefile                         # Common commands
 ├── .env.example                     # Environment template
 └── README.md                        # This file
+```
+
+---
+
+## 📖 Git Commands Reference
+
+For a complete guide to Git commands (from initialization to advanced workflows), see:
+
+**[docs/GIT_COMMANDS_REFERENCE.md](docs/GIT_COMMANDS_REFERENCE.md)**
+
+**Quick commands:**
+```bash
+# Daily workflow
+git status                 # Check status
+git add .                  # Stage changes
+git commit -m "message"    # Commit
+git push                   # Push to GitHub
+git pull                   # Pull updates
+
+# Branching
+git checkout -b feature    # Create feature branch
+git merge feature          # Merge branch
+git branch -d feature      # Delete branch
+
+# View history
+git log --oneline          # View commits
+git diff                   # View changes
 ```
 
 ---
