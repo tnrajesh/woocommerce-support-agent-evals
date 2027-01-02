@@ -19,19 +19,47 @@ The `data/`, `baselines/`, and `reports/` folders are **intentionally empty** un
 ### Step 1: Generate Test Cases (One-time)
 
 ```bash
-# Generate all 1,500 test cases
+# Option A: Full dataset (1,500 test cases) - for production/final testing
 python scripts/generate_all_data.py
+
+# Option B: Quick mode (30 test cases) - for rapid development/smoke testing
+python scripts/generate_all_data.py --quick
+
+# Option C: Limited dataset (e.g., 10% = 150 cases) - for iterative testing
+python scripts/generate_all_data.py --limit 0.1
+
+# Option D: Specific count per category (50 cases each = 300 total)
+python scripts/generate_all_data.py --limit-count 50
+
+# Option E: Only specific categories
+python scripts/generate_all_data.py --categories core guardrails
+
+# Option F: Custom counts per category
+python scripts/generate_all_data.py --core 100 --guardrails 30 --multi-turn 50
 ```
 
-**What this does**:
-- Creates `data/core_tasks.json` (600 cases)
-- Creates `data/guardrails.json` (150 cases)
-- Creates `data/multi_turn.json` (300 cases)
-- Creates `data/edge_cases.json` (300 cases)
-- Creates `data/multilang.json` (100 cases)
-- Creates `data/store_types.json` (50 cases)
+**Generation Options**:
 
-**Time**: ~2 minutes
+| Mode | Command | Total Cases | Use Case |
+|------|---------|-------------|----------|
+| **Quick** | `--quick` | 30 (5 per category) | Smoke testing, rapid iteration |
+| **10%** | `--limit 0.1` | 150 (10% of each) | Development, fast feedback |
+| **50%** | `--limit 0.5` | 750 (50% of each) | Pre-commit checks |
+| **50 count** | `--limit-count 50` | 300 (50 from each) | Medium coverage |
+| **Full** | (no flags) | 1,500 (all cases) | Production, final validation |
+
+**What this does**:
+- Creates `data/core_tasks.json` (600 or limited cases)
+- Creates `data/guardrails.json` (150 or limited cases)
+- Creates `data/multi_turn.json` (300 or limited cases)
+- Creates `data/edge_cases.json` (300 or limited cases)
+- Creates `data/multilang.json` (100 or limited cases)
+- Creates `data/store_types.json` (50 or limited cases)
+
+**Time**: 
+- Quick mode: ~10 seconds
+- 10% mode: ~30 seconds
+- Full mode: ~2 minutes
 
 ---
 
@@ -161,11 +189,11 @@ Updated: Manually when setting new baselines
 
 ## 🔄 Development Workflow
 
-### Daily Development
+### Daily Development (Fast Iteration)
 
 ```bash
-# 1. Generate test data (one-time)
-python scripts/generate_all_data.py
+# 1. Generate quick test data (30 cases, ~10 seconds)
+python scripts/generate_all_data.py --quick
 
 # 2. Run specific tests
 pytest tests/component/layer1_input/ -v
@@ -174,18 +202,34 @@ pytest tests/component/layer1_input/ -v
 streamlit run dashboard/app.py
 ```
 
-### Before Commit
+### Feature Development (Medium Coverage)
 
 ```bash
-# Full test suite
+# 1. Generate limited dataset (10% = 150 cases, ~30 seconds)
+python scripts/generate_all_data.py --limit 0.1
+
+# 2. Run affected tests
+pytest tests/integration/ -v
+
+# 3. Check metrics
+streamlit run dashboard/app.py
+```
+
+### Before Commit (Good Coverage)
+
+```bash
+# 1. Generate 50% dataset (750 cases, ~1 minute)
+python scripts/generate_all_data.py --limit 0.5
+
+# 2. Full test suite with coverage
 pytest tests/ --json-report --cov=evals
 
-# Generate reports
+# 3. Generate reports
 python -m evals.pipelines.report_generator \
   --input-dir reports \
   --output reports/aggregated_metrics.json
 
-# Check dashboard
+# 4. Check dashboard
 streamlit run dashboard/app.py
 ```
 
@@ -262,6 +306,59 @@ pip install -r requirements.txt
 ---
 
 ## 📝 File Formats
+
+### Command-Line Options Reference
+
+#### `generate_all_data.py` Arguments
+
+```bash
+# Percentage-based limiting (0.0 to 1.0)
+--limit 0.1          # Generate 10% of each category
+--limit 0.5          # Generate 50% of each category
+
+# Absolute count limiting
+--limit-count 50     # Generate 50 samples from each category
+--limit-count 100    # Generate 100 samples from each category
+
+# Quick mode (5 samples per category)
+--quick              # Fastest option for smoke testing
+
+# Category selection
+--categories core guardrails           # Only core tasks and guardrails
+--categories multi_turn edge          # Only multi-turn and edge cases
+
+# Individual category counts
+--core 100                # 100 core task cases
+--guardrails 30           # 30 guardrail cases
+--multi-turn 50           # 50 multi-turn cases
+--edge 75                 # 75 edge cases
+--multilang 25            # 25 multilang cases
+--store-types 20          # 20 store type cases
+
+# Mix and match
+--limit-count 50 --core 200            # 50 from most, 200 from core
+--categories core edge --limit 0.2     # 20% of core and edge only
+```
+
+**Examples with Results:**
+
+```bash
+# Example 1: Quick smoke test
+python scripts/generate_all_data.py --quick
+# Result: 30 total (5 from each of 6 categories)
+
+# Example 2: Development testing
+python scripts/generate_all_data.py --limit 0.1
+# Result: 150 total (60 core, 15 guardrails, 30 multi-turn, 30 edge, 10 multilang, 5 store)
+
+# Example 3: Focus on core and guardrails
+python scripts/generate_all_data.py --categories core guardrails --limit-count 100
+# Result: 200 total (100 core, 100 guardrails)
+
+# Example 4: Custom distribution
+python scripts/generate_all_data.py --core 200 --guardrails 50 --edge 100
+# Result: 350 total (200 core, 50 guardrails, 100 edge, others default)
+```
 
 ### data/*.json (Test Cases)
 ```json
@@ -362,10 +459,19 @@ Used for regression detection - compares current run against baseline.
 **Show**: "The folders start empty because test data is generated programmatically. This ensures:
 1. **Reproducibility** - Same data every time
 2. **Version control** - No large JSON files in git
-3. **Flexibility** - Easy to regenerate with different parameters
-4. **CI/CD friendly** - Generate fresh data in pipeline"
+3. **Flexibility** - Easy to regenerate with different parameters (quick mode, limited counts, specific categories)
+4. **CI/CD friendly** - Generate fresh data in pipeline with appropriate size"
 
-**Demo**: Run `python scripts/generate_all_data.py` and show 1,500 cases generated in ~2 minutes.
+**Demo Options**:
+- **Quick demo**: Run `python scripts/generate_all_data.py --quick` → 30 cases in ~10 seconds
+- **Development demo**: Run `python scripts/generate_all_data.py --limit 0.1` → 150 cases in ~30 seconds
+- **Full demo**: Run `python scripts/generate_all_data.py` → 1,500 cases in ~2 minutes
+
+**Talking Points**:
+- "We support multiple generation modes for different use cases"
+- "Quick mode for rapid iteration, full mode for production validation"
+- "Can generate specific categories or custom distributions"
+- "Intelligent sampling ensures even distribution, not just first N cases"
 
 ---
 
@@ -377,4 +483,9 @@ Used for regression detection - compares current run against baseline.
 
 ---
 
-**TL;DR**: Run `python scripts/generate_all_data.py` to populate data/, then run tests to populate reports/! 🚀
+**TL;DR**: 
+- **Quick testing**: Run `python scripts/generate_all_data.py --quick` for 30 cases
+- **Development**: Run `python scripts/generate_all_data.py --limit 0.1` for 150 cases  
+- **Production**: Run `python scripts/generate_all_data.py` for full 1,500 cases
+
+Then run tests to populate reports/! 🚀

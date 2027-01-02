@@ -84,18 +84,35 @@ make test
 Before running full evaluations, generate test datasets:
 
 ```bash
-# Generate all datasets (1,500 test cases)
-python -m evals.datasets.core_tasks
-python -m evals.datasets.guardrails
+# Full dataset (1,500 test cases) - ~2 minutes
+python scripts/generate_all_data.py
 
-# Or use the convenience command
-make generate-datasets
+# Quick mode for development (30 test cases) - ~10 seconds
+python scripts/generate_all_data.py --quick
+
+# Limited dataset (10% = 150 cases) - ~30 seconds
+python scripts/generate_all_data.py --limit 0.1
+
+# Specific categories only
+python scripts/generate_all_data.py --categories core guardrails
+
+# See all options
+python scripts/generate_all_data.py --help
 ```
 
 This creates:
-- `data/core_tasks_600.json` - Core support tasks
-- `data/guardrails_150.json` - Safety tests
+- `data/core_tasks.json` - Core support tasks
+- `data/guardrails.json` - Safety tests
 - Individual category files
+
+**Generation Options:**
+
+| Mode | Command | Cases | Time | Use Case |
+|------|---------|-------|------|----------|
+| Quick | `--quick` | 30 | ~10s | Smoke testing |
+| 10% | `--limit 0.1` | 150 | ~30s | Development |
+| 50% | `--limit 0.5` | 750 | ~1m | Pre-commit |
+| Full | (default) | 1,500 | ~2m | Production |
 
 ---
 

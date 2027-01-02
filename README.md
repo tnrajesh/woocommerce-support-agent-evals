@@ -112,8 +112,15 @@ cp .env.example .env
 #   - LANGCHAIN_API_KEY (from LangSmith)
 #   - AGENT_BASE_URL (your deployed agent)
 
-# 4. Generate test data (populates data/ folder with 1,500 test cases)
+# 4. Generate test data
+# Option A: Full dataset (1,500 test cases)
 python scripts/generate_all_data.py
+
+# Option B: Quick smoke test (30 test cases, fast for development)
+python scripts/generate_all_data.py --quick
+
+# Option C: Limited dataset (e.g., 10% of each category = 150 cases)
+python scripts/generate_all_data.py --limit 0.1
 
 # 5. Verify setup
 python scripts/verify_setup.py
@@ -132,6 +139,10 @@ python examples/langsmith_linked_tracing_example.py
 
 ```bash
 # Generate test data first (one-time, populates data/ folder)
+# Quick option for fast testing (30 cases):
+python scripts/generate_all_data.py --quick
+
+# Full dataset (1,500 cases):
 python scripts/generate_all_data.py
 
 # Run all tests
@@ -147,7 +158,7 @@ LANGCHAIN_TRACING_V2=true pytest tests/ -v
 pytest tests/ -n 4
 ```
 
-📝 **Note**: The `data/`, `baselines/`, and `reports/` folders are empty until you run generation/test scripts. See [docs/guides/DATA_GENERATION_GUIDE.md](docs/guides/DATA_GENERATION_GUIDE.md) for details.
+📝 **Note**: The `data/`, `baselines/`, and `reports/` folders are empty until you run generation/test scripts. Use `--quick` flag for fast iteration during development. See [docs/guides/DATA_GENERATION_GUIDE.md](docs/guides/DATA_GENERATION_GUIDE.md) for all generation options.
 
 ---
 
